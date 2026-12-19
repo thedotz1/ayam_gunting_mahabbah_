@@ -21,6 +21,8 @@ function renderPromo(){
   el("promoTitle").textContent=promo.name;
   el("promoDescription").textContent=promo.description||"";
   el("promoStatus").textContent=promo.is_active?"Current promotion":"Promotion details are not confirmed";
+  const image=el("promoImage");
+  if(promo.image_url){image.src=promo.image_url;image.alt=promo.name+" promotion";image.hidden=false;}else{image.removeAttribute("src");image.alt="";image.hidden=true;}
   const link=el("tiktokLink");link.removeAttribute("href");link.textContent="TikTok link not configured";link.style.pointerEvents="none";link.setAttribute("aria-disabled","true");
 }
 async function loadPublicContent(){
