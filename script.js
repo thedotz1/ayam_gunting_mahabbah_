@@ -1,6 +1,6 @@
 // Public website data. Supabase public key is safe to use in the browser when RLS is enabled.
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE";
+const SUPABASE_URL = "https://ipfmhkoixlbbtxrialuj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_0YaKjvm6_SMNFxZYaUEobA_qr3gjI0H";
 const CONFIGURED = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const defaults={menu:[{name:"Ayam Gunting",price:8,description:"Original / Spicy",emoji:"🍗"},{name:"Sausage",price:3,description:"Seasoning available",emoji:"🌭"},{name:"Enoki Mushroom",price:5,description:"Crispy",emoji:"🍄"},{name:"Cheese Tofu",price:4,description:"Fried",emoji:"🧀"},{name:"Crab Sticks",price:4,description:"Fried",emoji:"🦀"}]};
 const defaultStock=[{name:"Chicken",qty:12,low:5},{name:"Sausage",qty:10,low:5},{name:"Enoki",qty:7,low:4},{name:"Cheese Tofu",qty:8,low:4},{name:"Crab Sticks",qty:9,low:4}];
