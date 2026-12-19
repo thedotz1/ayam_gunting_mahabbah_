@@ -1,18 +1,47 @@
-// BEGINNER-FRIENDLY EDITABLE WEBSITE: HTML + CSS + JavaScript
-// Demo product prices are NOT verified with the shop owner.
-const defaults={emoji:"🍗",tiktok:"",promo:"Freshly Fried Specials",description:"Ask at the counter about today's available deals and flavours.",active:"no",menu:[{name:"Ayam Gunting",emoji:"🍗",price:8,flavour:"Original / Spicy"},{name:"Sausage",emoji:"🌭",price:3,flavour:"Seasoning available"},{name:"Enoki Mushroom",emoji:"🍄",price:5,flavour:"Crispy"},{name:"Cheese Tofu",emoji:"🧀",price:4,flavour:"Fried"},{name:"Crab Sticks",emoji:"🦀",price:4,flavour:"Fried"}]};
+// Public website data. Supabase public key is safe to use in the browser when RLS is enabled.
+const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE";
+const CONFIGURED = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("PASTE_") && !SUPABASE_ANON_KEY.includes("PASTE_");
+const defaults={menu:[{name:"Ayam Gunting",price:8,description:"Original / Spicy",emoji:"🍗"},{name:"Sausage",price:3,description:"Seasoning available",emoji:"🌭"},{name:"Enoki Mushroom",price:5,description:"Crispy",emoji:"🍄"},{name:"Cheese Tofu",price:4,description:"Fried",emoji:"🧀"},{name:"Crab Sticks",price:4,description:"Fried",emoji:"🦀"}]};
 const defaultStock=[{name:"Chicken",qty:12,low:5},{name:"Sausage",qty:10,low:5},{name:"Enoki",qty:7,low:4},{name:"Cheese Tofu",qty:8,low:4},{name:"Crab Sticks",qty:9,low:4}];
 function load(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));return v===null?structuredClone(fallback):v}catch{return structuredClone(fallback)}}
-let settings=load('mahabbah_settings',defaults),orders=load('mahabbah_orders',[]),stock=load('mahabbah_stock',defaultStock);
-const el=id=>document.getElementById(id);const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){localStorage.setItem('mahabbah_settings',JSON.stringify(settings));localStorage.setItem('mahabbah_orders',JSON.stringify(orders));localStorage.setItem('mahabbah_stock',JSON.stringify(stock))}
-function renderMenu(){document.querySelector('.brand').textContent=settings.emoji+' Ayam Gunting Mahabbah';el('menuGrid').innerHTML=settings.menu.map(x=>`<article class="card"><div class="emoji">${safe(x.emoji)}</div><h3>${safe(x.name)}</h3><p>${safe(x.flavour)}</p><p class="price">RM ${Number(x.price).toFixed(2)}</p></article>`).join('');el('productSelect').innerHTML=settings.menu.map((x,i)=>`<option value="${i}">${safe(x.name)} - RM ${Number(x.price).toFixed(2)}</option>`).join('')}
-function validTikTok(url){try{let u=new URL(url);return u.protocol==='https:'&&['tiktok.com','www.tiktok.com'].includes(u.hostname)&&/^\/@[a-zA-Z0-9._]+\/?$/.test(u.pathname)}catch{return false}}
-function renderPromo(){el('promoTitle').textContent=settings.promo;el('promoDescription').textContent=settings.description;el('promoStatus').textContent=settings.active==='yes'?'Confirmed active promotion':'Promotion details are not confirmed';let a=el('tiktokLink');if(validTikTok(settings.tiktok)){a.href=settings.tiktok;a.textContent='♫ Visit Our TikTok';a.style.pointerEvents='auto';a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.textContent='TikTok link not configured';a.style.pointerEvents='none';a.setAttribute('aria-disabled','true')}}
-function renderOrders(){el('orderList').innerHTML=orders.length?orders.map(o=>`<div class="queueitem"><div><strong>#${o.id} · ${safe(o.customer)}</strong><p>${safe(o.qty)} × ${safe(o.product)} · RM ${o.total.toFixed(2)}</p><small>Status: ${safe(o.status)}</small></div><div><button type="button" data-next="${o.id}">${o.status==='Pending'?'Start Preparing':o.status==='Preparing'?'Mark Ready':'Complete'}</button> <button type="button" class="secondary" data-remove="${o.id}">Remove</button></div></div>`).join(''):'<p>No orders in the queue.</p>';document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{let o=orders.find(x=>x.id===Number(b.dataset.next));if(o)o.status=o.status==='Pending'?'Preparing':o.status==='Preparing'?'Ready':'Completed';save();renderOrders()}));document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{orders=orders.filter(x=>x.id!==Number(b.dataset.remove));save();renderOrders()}))}
-function renderStock(){el('stockList').innerHTML=stock.map((s,i)=>`<div class="card"><h3>${safe(s.name)}</h3><p class="${s.qty<=s.low?'stocklow':'stockok'}">${s.qty<=s.low?'⚠ Low stock':'✓ Available'} · ${s.qty} units</p><label>Quantity <input type="number" min="0" max="9999" value="${s.qty}" data-stock="${i}"></label></div>`).join('');document.querySelectorAll('[data-stock]').forEach(x=>x.addEventListener('change',()=>{let n=Number(x.value);if(!Number.isInteger(n)||n<0||n>9999){alert('Enter a whole number between 0 and 9999.');renderStock();return}stock[Number(x.dataset.stock)].qty=n;save();renderStock()}))}
-function renderEditor(){el('shopEmoji').value=settings.emoji;el('tiktokInput').value=settings.tiktok;el('promoInput').value=settings.promo;el('promoDetails').value=settings.description;el('promoActive').value=settings.active;el('editMenu').innerHTML=settings.menu.map((x,i)=>`<fieldset><legend>Product ${i+1}</legend><label>Name<input data-menu="${i}" data-field="name" value="${safe(x.name)}" maxlength="60"></label><label>Emoji<input data-menu="${i}" data-field="emoji" value="${safe(x.emoji)}" maxlength="10"></label><label>Price (RM)<input data-menu="${i}" data-field="price" type="number" min="0" max="999" step="0.01" value="${x.price}"></label><label>Flavour / description<input data-menu="${i}" data-field="flavour" value="${safe(x.flavour)}" maxlength="100"></label></fieldset>`).join('')}
-el('orderForm').addEventListener('submit',e=>{e.preventDefault();let customer=el('customer').value.trim(),qty=Number(el('quantity').value),item=settings.menu[Number(el('productSelect').value)];if(!customer||!item||!Number.isInteger(qty)||qty<1||qty>20){alert('Enter a customer name and quantity from 1 to 20.');return}orders.push({id:Date.now(),customer,qty,product:item.name,total:Math.round(item.price*qty*100)/100,status:'Pending'});save();renderOrders();e.target.reset()});
-el('saveEdits').addEventListener('click',()=>{let url=el('tiktokInput').value.trim();if(url&&!validTikTok(url)){el('editMessage').textContent='Please enter the real TikTok profile URL (https://www.tiktok.com/@username) or leave it blank.';return}let menu=settings.menu.map(x=>({...x}));for(let input of document.querySelectorAll('[data-menu]')){let i=Number(input.dataset.menu),field=input.dataset.field;menu[i][field]=field==='price'?Number(input.value):input.value.trim()}if(menu.some(x=>!x.name||!x.emoji||!x.flavour||!Number.isFinite(x.price)||x.price<0||x.price>999)){el('editMessage').textContent='Check menu names, emojis, descriptions and prices (RM 0–999).';return}settings={emoji:el('shopEmoji').value.trim()||'🍗',tiktok:url,promo:el('promoInput').value.trim()||'Specials',description:el('promoDetails').value.trim(),active:el('promoActive').value,menu};save();renderMenu();renderPromo();renderEditor();el('editMessage').textContent='Changes saved in this browser!'});
-el('resetEdits').addEventListener('click',()=>{if(!confirm('Reset website text and menu to demo defaults?'))return;settings=structuredClone(defaults);save();renderMenu();renderPromo();renderEditor();el('editMessage').textContent='Demo content restored.'});
-renderMenu();renderPromo();renderOrders();renderStock();renderEditor();
+let orders=load("mahabbah_orders",[]),stock=load("mahabbah_stock",defaultStock);
+const el=id=>document.getElementById(id);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let menu=defaults.menu.map(x=>({...x}));
+let promo={name:"Freshly Fried Specials",description:"Ask at the counter about today's available deals and flavours.",is_active:false,image_url:null};
+let publicDb=null;
+if(CONFIGURED&&window.supabase) publicDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+function renderMenu(){
+  el("menuGrid").innerHTML=menu.map(x=>`<article class="card">${x.image_url?`<img class="menu-photo" src="${safe(x.image_url)}" alt="${safe(x.name)}">`:`<div class="emoji">${safe(x.emoji||"🍗")}</div>`}<h3>${safe(x.name)}</h3><p>${safe(x.description||"")}</p><p class="price">RM ${Number(x.price).toFixed(2)}</p></article>`).join("");
+  el("productSelect").innerHTML=menu.map((x,i)=>`<option value="${i}">${safe(x.name)} - RM ${Number(x.price).toFixed(2)}</option>`).join("");
+}
+function renderPromo(){
+  el("promoTitle").textContent=promo.name;
+  el("promoDescription").textContent=promo.description||"";
+  el("promoStatus").textContent=promo.is_active?"Current promotion":"Promotion details are not confirmed";
+  const link=el("tiktokLink");link.removeAttribute("href");link.textContent="TikTok link not configured";link.style.pointerEvents="none";link.setAttribute("aria-disabled","true");
+}
+async function loadPublicContent(){
+  if(!publicDb){renderMenu();renderPromo();return;}
+  const [m,p]=await Promise.all([
+    publicDb.from("menu_items").select("name,description,price,image_url").eq("is_active",true).order("sort_order").order("created_at"),
+    publicDb.from("promotions").select("name,description,image_url,is_active").eq("is_active",true).order("created_at",{ascending:false}).limit(1)
+  ]);
+  if(!m.error&&m.data?.length) menu=m.data;
+  if(!p.error&&p.data?.length) promo=p.data[0];
+  renderMenu();renderPromo();
+}
+function save(){localStorage.setItem("mahabbah_orders",JSON.stringify(orders));localStorage.setItem("mahabbah_stock",JSON.stringify(stock))}
+function renderOrders(){
+  el("orderList").innerHTML=orders.length?orders.map(o=>`<div class="queueitem"><div><strong>#${o.id} · ${safe(o.customer)}</strong><p>${safe(o.qty)} × ${safe(o.product)} · RM ${o.total.toFixed(2)}</p><small>Status: ${safe(o.status)}</small></div><div><button type="button" data-next="${o.id}">${o.status==="Pending"?"Start Preparing":o.status==="Preparing"?"Mark Ready":"Complete"}</button> <button type="button" class="secondary" data-remove="${o.id}">Remove</button></div></div>`).join(""):"<p>No orders in the queue.</p>";
+  document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{let o=orders.find(x=>x.id===Number(b.dataset.next));if(o)o.status=o.status==="Pending"?"Preparing":o.status==="Preparing"?"Ready":"Completed";save();renderOrders()}));
+  document.querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{orders=orders.filter(x=>x.id!==Number(b.dataset.remove));save();renderOrders()}));
+}
+function renderStock(){
+  el("stockList").innerHTML=stock.map((s,i)=>`<div class="card"><h3>${safe(s.name)}</h3><p class="${s.qty<=s.low?"stocklow":"stockok"}">${s.qty<=s.low?"⚠ Low stock":"✓ Available"} · ${s.qty} units</p><label>Quantity <input type="number" min="0" max="9999" value="${s.qty}" data-stock="${i}"></label></div>`).join("");
+  document.querySelectorAll("[data-stock]").forEach(x=>x.addEventListener("change",()=>{let n=Number(x.value);if(!Number.isInteger(n)||n<0||n>9999){alert("Enter a whole number between 0 and 9999.");renderStock();return}stock[Number(x.dataset.stock)].qty=n;save();renderStock()}));
+}
+el("orderForm").addEventListener("submit",e=>{e.preventDefault();let customer=el("customer").value.trim(),qty=Number(el("quantity").value),item=menu[Number(el("productSelect").value)];if(!customer||!item||!Number.isInteger(qty)||qty<1||qty>20){alert("Enter a customer name and quantity from 1 to 20.");return}orders.push({id:Date.now(),customer,qty,product:item.name,total:Math.round(item.price*qty*100)/100,status:"Pending"});save();renderOrders();e.target.reset()});
+renderOrders();renderStock();loadPublicContent();
