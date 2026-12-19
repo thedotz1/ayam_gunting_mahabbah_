@@ -41,6 +41,19 @@ drop trigger if exists promotions_set_updated_at on public.promotions;
 create trigger promotions_set_updated_at before update on public.promotions
 for each row execute function public.set_updated_at();
 
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.admin_users enable row level security;
+grant select on public.admin_users to authenticated;
+
+drop policy if exists "Admins can view own admin record" on public.admin_users;
+create policy "Admins can view own admin record"
+on public.admin_users for select to authenticated
+using (user_id = auth.uid());
+
 alter table public.menu_items enable row level security;
 alter table public.promotions enable row level security;
 
@@ -54,9 +67,10 @@ on public.menu_items for select to anon, authenticated
 using (is_active = true);
 
 drop policy if exists "Signed-in admins manage menu items" on public.menu_items;
-create policy "Signed-in admins manage menu items"
+create policy "Allowlisted admins manage menu items"
 on public.menu_items for all to authenticated
-using (true) with check (true);
+using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
 
 drop policy if exists "Public can view active promotions" on public.promotions;
 create policy "Public can view active promotions"
@@ -64,9 +78,10 @@ on public.promotions for select to anon, authenticated
 using (is_active = true);
 
 drop policy if exists "Signed-in admins manage promotions" on public.promotions;
-create policy "Signed-in admins manage promotions"
+create policy "Allowlisted admins manage promotions"
 on public.promotions for all to authenticated
-using (true) with check (true);
+using (exists (select 1 from public.admin_users where user_id = auth.uid()))
+with check (exists (select 1 from public.admin_users where user_id = auth.uid()));
 
 -- Public image bucket; only signed-in users may upload/change/delete files.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -84,18 +99,18 @@ using (bucket_id = 'site-assets');
 drop policy if exists "Admins upload own site assets" on storage.objects;
 create policy "Admins upload own site assets"
 on storage.objects for insert to authenticated
-with check (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text);
+with check (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text and exists (select 1 from public.admin_users where user_id = auth.uid()));
 
 drop policy if exists "Admins update own site assets" on storage.objects;
 create policy "Admins update own site assets"
 on storage.objects for update to authenticated
-using (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text)
-with check (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text);
+using (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text and exists (select 1 from public.admin_users where user_id = auth.uid()))
+with check (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text and exists (select 1 from public.admin_users where user_id = auth.uid()));
 
 drop policy if exists "Admins delete own site assets" on storage.objects;
 create policy "Admins delete own site assets"
 on storage.objects for delete to authenticated
-using (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text);
+using (bucket_id = 'site-assets' and (storage.foldername(name))[1] = auth.uid()::text and exists (select 1 from public.admin_users where user_id = auth.uid()));
 
 -- Starter catalogue. These are demo values: confirm prices and descriptions with the owner.
 insert into public.menu_items (name, description, price, sort_order)
