@@ -49,7 +49,31 @@ $("recordImage").addEventListener("change", () => {
 
 async function showDashboard() {
   if (!db || !currentUser) return;
-  authPanel.hidden = true; dashboard.hidden = false;
+
+  // Verify the signed-in account is explicitly allowlisted as a store admin.
+  const userId = currentUser.id;
+  const {data: adminRecord, error: adminError} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+
+  // Ignore a stale authorization response if the account changed meanwhile.
+  if (!currentUser || currentUser.id !== userId) return;
+
+  if (adminError || !adminRecord) {
+    dashboard.hidden = true;
+    authPanel.hidden = false;
+    $("authMessage").textContent = adminError
+      ? "Could not verify administrator access: " + adminError.message
+      : "This account is not authorized to access the admin dashboard.";
+    await db.auth.signOut();
+    return;
+  }
+
+  $("authMessage").textContent = "";
+  authPanel.hidden = true;
+  dashboard.hidden = false;
   await loadRecords();
 }
 async function loadRecords() {
