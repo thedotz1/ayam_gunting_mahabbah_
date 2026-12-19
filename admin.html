@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4b2618">
+  <title>Admin Dashboard | Ayam Gunting Mahabbah</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="admin.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html"><span class="brand-mark">AG</span><span>Ayam Gunting Mahabbah<small>STORE MANAGEMENT</small></span></a>
+      <a class="back-link" href="index.html">← View website</a>
+    </header>
+
+    <section id="setupNotice" class="notice" hidden>
+      <strong>One-time setup needed</strong>
+      <p>The dashboard files are ready, but they need your Supabase project details and database setup before they can save shared changes. Follow <a href="SUPABASE-SETUP.md">the setup guide</a>, then add your project URL and publishable key in <code>admin.js</code> and <code>script.js</code>.</p>
+    </section>
+
+    <section id="authPanel" class="auth-card">
+      <p class="eyebrow">SECURE STORE ACCESS</p>
+      <h1>Admin sign in</h1>
+      <p class="muted">Sign in with the administrator account created in Supabase.</p>
+      <form id="loginForm">
+        <label>Email address<input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+        <button class="primary" type="submit">Sign in</button>
+        <p id="authMessage" class="message" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="welcome">
+        <div><p class="eyebrow">STORE OVERVIEW</p><h1>Dashboard</h1><p class="muted">Manage the menu and promotions shown on your website.</p></div>
+        <button id="logoutBtn" class="secondary">Sign out</button>
+      </div>
+      <div class="stats">
+        <article class="stat"><span>Menu items</span><strong id="menuCount">—</strong></article>
+        <article class="stat"><span>Active promotions</span><strong id="promoCount">—</strong></article>
+        <article class="stat"><span>Connection</span><strong class="connected">Connected</strong></article>
+      </div>
+
+      <section class="panel">
+        <div class="section-head"><div><p class="eyebrow">PRODUCT CATALOGUE</p><h2>Menu items</h2></div><button id="addMenuBtn" class="primary">＋ Add item</button></div>
+        <div id="menuList" class="item-list"><p class="muted">Loading menu…</p></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head"><div><p class="eyebrow">MARKETING</p><h2>Promotions</h2></div><button id="addPromoBtn" class="primary">＋ Add promotion</button></div>
+        <div id="promoList" class="item-list"><p class="muted">Loading promotions…</p></div>
+      </section>
+      <p id="dashboardMessage" class="message" role="status"></p>
+    </section>
+    <footer>Ayam Gunting Mahabbah · Admin dashboard</footer>
+  </main>
+
+  <dialog id="editorDialog">
+    <form id="editorForm" class="editor-form">
+      <div class="dialog-head"><div><p class="eyebrow" id="editorEyebrow">EDIT DETAILS</p><h2 id="editorTitle">Menu item</h2></div><button type="button" class="icon-btn" id="closeDialog" aria-label="Close">×</button></div>
+      <input type="hidden" id="recordId">
+      <input type="hidden" id="recordType">
+      <label>Name / title<input id="recordName" required maxlength="100"></label>
+      <label id="priceWrap">Price (RM)<input id="recordPrice" type="number" min="0" step="0.01"></label>
+      <label>Description<textarea id="recordDescription" rows="3" maxlength="500"></textarea></label>
+      <label>Image <input id="recordImage" type="file" accept="image/*"><small class="hint">Optional. JPG, PNG or WebP; max 5 MB.</small></label>
+      <img id="imagePreview" class="preview" alt="Selected image preview" hidden>
+      <label id="activeWrap" class="check-label"><input id="recordActive" type="checkbox" checked> Show as active on the website</label>
+      <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save changes</button></div>
+      <p id="editorMessage" class="message" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
